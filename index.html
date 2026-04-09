@@ -1,0 +1,494 @@
+<!--
+  ╔══════════════════════════════════════════╗
+  ║  CINEMATIC WEB BUILDER — PHASE 2: PRO    ║
+  ║  Standard: Liquid Glass + BlurText       ║
+  ║  Scroll:   Cinematic (Lenis + Parallax)  ║
+  ║  Client:   Aqualoft Paris 16             ║
+  ╚══════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aqualoft Paris 16 — Fitness & Bien-être Premium</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <!-- GSAP & Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+    
+    <style>
+        :root {
+            --background: 213 45% 3%;
+            --foreground: 0 0% 100%;
+            --accent: 195 100% 50%;
+            --accent-muted: 195 100% 25%;
+            --font-heading: 'Instrument Serif', serif;
+            --font-body: 'Barlow', sans-serif;
+            --font-label: 'Bebas Neue', sans-serif;
+            
+            --glass-bg: rgba(255, 255, 255, 0.015);
+            --glass-blur: 8px;
+            --transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* --- CINEMATIC SCROLL (LENIS) --- */
+        html.lenis { height: auto; }
+        .lenis-smooth { scroll-behavior: auto !important; }
+        .lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis-stopped { overflow: hidden; }
+        .lenis-scrolling iframe { pointer-events: none; }
+
+        body {
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .section-container {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 0;
+        }
+
+        /* --- LIQUID GLASS UTILITIES --- */
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+        }
+
+        .liquid-glass::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: inherit;
+            padding: 1.4px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 20%, transparent 50%, rgba(255,255,255,0.1) 80%, rgba(255,255,255,0.4) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .liquid-glass-strong {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            position: relative;
+            overflow: hidden;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .liquid-glass-strong::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: inherit;
+            padding: 1.4px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.1) 30%, transparent 70%, rgba(255,255,255,0.55) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* --- UI ELEMENTS --- */
+        .cursor {
+            position: fixed; width: 10px; height: 10px; background: hsl(var(--accent));
+            border-radius: 50%; pointer-events: none; z-index: 10000; mix-blend-mode: difference;
+        }
+
+        nav {
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 1200px; display: flex; justify-content: space-between;
+            align-items: center; z-index: 100; padding: 0 16px;
+        }
+
+        .nav-pill { display: flex; gap: 4px; padding: 6px; border-radius: 9999px; }
+        .nav-link {
+            text-decoration: none; color: rgba(255,255,255,0.6); padding: 8px 18px;
+            font-size: 0.8rem; font-weight: 500; border-radius: 9999px; transition: var(--transition);
+        }
+        .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); }
+
+        .logo { font-family: var(--font-label); font-size: 1.4rem; letter-spacing: 3px; color: #fff; text-decoration: none; }
+
+        /* --- SECTIONS --- */
+        .section-bg { position: absolute; inset: -20% 0; z-index: 0; } /* Extra height for parallax */
+        .section-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: contrast(1.1) brightness(0.7); }
+        .gradient-overlay-top { position: absolute; top: 0; width: 100%; height: 300px; background: linear-gradient(180deg, #000 0%, transparent 100%); z-index: 1; }
+        .gradient-overlay-bottom { position: absolute; bottom: 0; width: 100%; height: 350px; background: linear-gradient(0deg, #000 0%, transparent 100%); z-index: 1; }
+
+        .content-card {
+            position: relative; z-index: 10; max-width: 1200px; width: 90%;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+        }
+
+        .text-content { max-width: 540px; }
+        .label {
+            font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 4px;
+            color: hsl(var(--accent)); margin-bottom: 16px; display: block;
+        }
+        h2 {
+            font-family: var(--font-heading); font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-style: italic; line-height: 1; margin-bottom: 24px; letter-spacing: -1px;
+        }
+        p.body-text {
+            font-size: 1.1rem; line-height: 1.6; color: rgba(255,255,255,0.7);
+            margin-bottom: 32px; font-weight: 300;
+        }
+
+        /* --- CHESS LAYOUT --- */
+        .experience-section:nth-child(even) .content-card { grid-template-columns: 1fr 1fr; }
+        .experience-section:nth-child(even) .text-content { order: 2; }
+        .experience-section:nth-child(even) .visual-content { order: 1; }
+
+        .visual-content {
+            position: relative; height: 500px; border-radius: 32px; overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+        .visual-content img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- FEATURE GRID --- */
+        .grid-layout {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: 100%;
+        }
+        .feature-card {
+            padding: 40px 32px; display: flex; flex-direction: column; justify-content: space-between;
+            min-height: 420px; transition: var(--transition);
+        }
+        .feature-card:hover { transform: translateY(-10px); }
+        .feature-icon {
+            width: 56px; height: 56px; border-radius: 16px; background: rgba(0, 245, 255, 0.08);
+            display: flex; align-items: center; justify-content: center; margin-bottom: 32px;
+            color: hsl(var(--accent));
+        }
+        .feature-icon svg { width: 28px; height: 28px; }
+        
+        .feature-card h3 { font-family: var(--font-heading); font-style: italic; font-size: 1.8rem; margin-bottom: 16px; }
+        .feature-card p { font-size: 0.95rem; color: rgba(255,255,255,0.6); line-height: 1.5; font-weight: 300; }
+
+        /* --- BLURTEXT --- */
+        .blur-word { display: inline-block; white-space: pre; opacity: 0; }
+        
+        /* --- FOOTER --- */
+        .footer-content {
+            text-align: center; max-width: 800px; padding: 100px 0;
+        }
+        .big-cta {
+            font-family: var(--font-heading); font-style: italic; font-size: 4rem;
+            color: #fff; text-decoration: none; margin-bottom: 20px; display: inline-block;
+            transition: var(--transition);
+        }
+        .big-cta:hover { color: hsl(var(--accent)); transform: scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <div class="cursor"></div>
+
+    <nav>
+        <a href="#" class="logo">AQUALOFT</a>
+        <div class="nav-pill liquid-glass">
+            <a href="#hero" class="nav-link active">Home</a>
+            <a href="#experience" class="nav-link">Experience</a>
+            <a href="#spaces" class="nav-link">Espaces</a>
+            <a href="#testimonials" class="nav-link">Avis</a>
+        </div>
+        <a href="#" class="nav-link liquid-glass" style="padding: 10px 24px; border-radius: 9999px;">Contact</a>
+    </nav>
+
+    <!-- SECTION: HERO -->
+    <section class="section-container hero" id="hero">
+        <div class="gradient-overlay-top"></div>
+        <div class="gradient-overlay-bottom"></div>
+        <div class="section-bg" data-parallax="0.2"><img src="img/hero-pool.png" alt="Pool"></div>
+        
+        <div style="text-align: center; max-width: 900px; z-index: 10;">
+            <span class="label">PAris 16ème • Premium Club</span>
+            <h1 class="hero-title" id="main-title" style="font-family: var(--font-heading); font-size: clamp(3.5rem, 9vw, 6.5rem); font-style: italic; line-height: 0.9; margin-bottom: 24px;">
+                Libérez votre corps, Vivez l'exception.
+            </h1>
+            <p style="font-size: 1.1rem; font-weight: 300; opacity: 0.7; max-width: 500px; margin: 0 auto 40px;">
+                Plongez dans un sanctuaire de 1600m² où le design rencontre la performance.
+            </p>
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <a href="#" class="liquid-glass-strong" style="padding: 16px 32px; text-decoration: none; color: #fff; font-weight: 500;">Réserver un essai</a>
+                <a href="#" style="padding: 16px 32px; text-decoration: none; color: #fff; display: flex; align-items: center; gap: 10px;">
+                    <span style="width: 32px; height: 32px; border-radius: 50%; background: hsl(var(--accent)); color: #000; display: flex; align-items: center; justify-content: center;">▶</span>
+                    Voir le film
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: CHESS (AQUATIC) -->
+    <section class="section-container experience-section" id="experience">
+        <div class="gradient-overlay-top"></div>
+        <div class="gradient-overlay-bottom"></div>
+        
+        <div class="section-bg" data-parallax="0.1"><img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?q=80&w=1200&auto=format&fit=crop" alt="Water Background"></div>
+
+        <div class="content-card">
+            <div class="text-content">
+                <span class="label">L'art de l'eau</span>
+                <h2 data-blur-text>Plongez dans la sérénité.</h2>
+                <p class="body-text">
+                    Un bassin de 11x9m chauffé à 29°C pour vos sessions d'aquabike, aquarunning et aquafitness. Une approche douce pour des résultats profonds.
+                </p>
+                <a href="#" class="liquid-glass" style="padding: 12px 24px; text-decoration: none; color: #fff; font-size: 0.9rem;">Explorer le bassin</a>
+            </div>
+            <div class="visual-content liquid-glass">
+                <img src="img/hero-pool.png" alt="Pool Space">
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: CHESS (FITNESS) -->
+    <section class="section-container experience-section">
+        <div class="gradient-overlay-top"></div>
+        <div class="gradient-overlay-bottom"></div>
+        
+        <div class="content-card">
+            <div class="text-content">
+                <span class="label">Haute Performance</span>
+                <h2 data-blur-text>Dépassez vos limites.</h2>
+                <p class="body-text">
+                    Plus de 100 cours collectifs par semaine sous l'œil expert de nos coachs. De Les Mills à la préparation physique intensive, trouvez votre rythme.
+                </p>
+                <a href="#" class="liquid-glass" style="padding: 12px 24px; text-decoration: none; color: #fff; font-size: 0.9rem;">Voir le planning</a>
+            </div>
+            <div class="visual-content liquid-glass">
+                <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop" alt="Fitness Center">
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: FEATURE GRID -->
+    <section class="section-container" id="spaces">
+        <div class="gradient-overlay-top"></div>
+        <div class="gradient-overlay-bottom"></div>
+        
+        <div class="section-bg" data-parallax="0.15"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop" alt="Training Space"></div>
+
+        <div style="width: 90%; max-width: 1200px; z-index: 10;">
+            <div style="text-align: center; margin-bottom: 60px;">
+                <span class="label">Nos Domaines</span>
+                <h2 data-blur-text>Espaces d'Exception</h2>
+            </div>
+            
+            <div class="grid-layout">
+                <!-- Studio Biking -->
+                <div class="feature-card liquid-glass-strong">
+                    <div>
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/>
+                                <circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+                            </svg>
+                        </div>
+                        <h3>Studio Biking</h3>
+                        <p>Plongez dans l'énergie du RPM avec des sessions immersives son et lumière de haute intensité.</p>
+                    </div>
+                </div>
+                <!-- Cross-Training -->
+                <div class="feature-card liquid-glass-strong">
+                    <div>
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 12h12M6 8h12M6 16h12M3 12h18M21 8v8M3 8v8"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <h3>Cross-Training</h3>
+                        <p>Espaces dédiés au TRX et Functional Training pour une force authentique et durable.</p>
+                    </div>
+                </div>
+                <!-- Spa & Recovery -->
+                <div class="feature-card liquid-glass-strong">
+                    <div>
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                                <path d="M8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"/>
+                            </svg>
+                        </div>
+                        <h3>Spa & Récupération</h3>
+                        <p>Sauna, hammam, grotte de glace et cryothérapie pour régénérer votre métabolisme.</p>
+                    </div>
+                </div>
+                <!-- Coaching Privé -->
+                <div class="feature-card liquid-glass-strong">
+                    <div>
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
+                        <h3>Coaching Privé</h3>
+                        <p>Un accompagnement sur-mesure d'élite pour atteindre vos objectifs personnels les plus ambitieux.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: TESTIMONIALS -->
+    <section class="section-container" id="testimonials">
+        <div class="gradient-overlay-top"></div>
+        <div class="gradient-overlay-bottom"></div>
+        
+        <div class="section-bg" data-parallax="0.2"><img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1200&auto=format&fit=crop" alt="Wellness Spa Luxury"></div>
+
+        <div style="width: 90%; max-width: 900px; z-index: 10; text-align: center;">
+            <span class="label">La Voix des Membres</span>
+            <h2 data-blur-text>"Une expérience incomparable à Paris."</h2>
+            <div class="liquid-glass" style="padding: 60px; margin-top: 40px;">
+                <p style="font-family: var(--font-heading); font-style: italic; font-size: 1.8rem; color: #fff; margin-bottom: 24px;">
+                    « Aqualoft n'est pas juste une salle de sport, c'est mon sanctuaire quotidien. La propreté est irréprochable et les coachs sont d'un professionnalisme rare. »
+                </p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 12px;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #fff; overflow:hidden;"><img src="https://i.pravatar.cc/100?u=marie" alt="Marie"></div>
+                    <div style="text-align: left;">
+                        <div style="font-weight: 600; font-size: 0.9rem;">Marie L.</div>
+                        <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5);">Membre depuis 2 ans</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: FOOTER / CTA -->
+    <section class="section-container" style="background: #000;">
+        <div class="gradient-overlay-top"></div>
+        <div class="footer-content" style="z-index: 10;">
+            <h2 data-blur-text>Prêt à commencer ?</h2>
+            <p style="font-size: 1.2rem; font-weight: 300; opacity: 0.7; margin-bottom: 40px;">Votre transformation commence par une première séance.</p>
+            <a href="#" class="big-cta">Séance Offerte.</a>
+            <div style="margin-top: 40px;">
+                <a href="#" class="liquid-glass-strong" style="padding: 20px 60px; text-decoration: none; color: #fff; font-size: 1.2rem; font-weight: 600;">Rejoindre le Club</a>
+            </div>
+            
+            <div style="margin-top: 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; text-align: left; font-size: 0.8rem; color: rgba(255,255,255,0.4);">
+                <div>
+                    <strong style="color: #fff; display: block; margin-bottom: 10px;">Contact</strong>
+                    31/33 rue Le Marois, 75016 Paris<br>
+                    01 44 96 72 81
+                </div>
+                <div>
+                    <strong style="color: #fff; display: block; margin-bottom: 10px;">Horaires</strong>
+                    Lun - Ven: 7h30 - 22h00<br>
+                    Sam - Dim: 9h00 - 17h00
+                </div>
+                <div>
+                    <strong style="color: #fff; display: block; margin-bottom: 10px;">Social</strong>
+                    Instagram<br>
+                    Facebook
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- LENIS SMOOTH SCROLL ---
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            orientation: 'vertical',
+            gestureOrientation: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // --- CUSTOM CURSOR ---
+        const cursor = document.querySelector('.cursor');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        // --- BLURTEXT INITIALIZATION ---
+        function initBlurText(el) {
+            const text = el.innerText;
+            el.innerHTML = '';
+            const words = text.split(' ');
+            words.forEach(word => {
+                const span = document.createElement('span');
+                span.className = 'blur-word';
+                span.innerText = word + ' ';
+                el.appendChild(span);
+            });
+            const wordsElements = el.querySelectorAll('.blur-word');
+            gsap.fromTo(wordsElements, 
+                { opacity: 0, y: 30, filter: 'blur(10px)' },
+                { 
+                    opacity: 1, y: 0, filter: 'blur(0px)',
+                    duration: 1, stagger: 0.1, ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    }
+                }
+            );
+        }
+
+        document.querySelectorAll('[data-blur-text]').forEach(h2 => {
+            initBlurText(h2);
+        });
+
+        // --- PARALLAX EFFECTS ---
+        document.querySelectorAll('.section-bg').forEach(bg => {
+            const speed = bg.getAttribute('data-parallax') || 0.15;
+            gsap.to(bg.querySelector('img'), {
+                yPercent: 30,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: bg.parentElement,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                }
+            });
+        });
+
+        // --- HERO ENTRANCE ---
+        const heroTl = gsap.timeline();
+        heroTl.from('#main-title', { 
+            duration: 1.5, 
+            opacity: 0, 
+            y: 50, 
+            filter: 'blur(20px)',
+            ease: 'power4.out',
+            delay: 0.2
+        });
+
+    </script>
+</body>
+</html>
