@@ -19,9 +19,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
     
     <!-- GSAP & Lenis -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
     
     <style>
         :root {
@@ -44,6 +44,11 @@
         .lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
         .lenis-stopped { overflow: hidden; }
         .lenis-scrolling iframe { pointer-events: none; }
+        
+        /* Smooth dynamic viewport sizing for mobile */
+        :root {
+            --dvh: 100dvh;
+        }
 
         body {
             background-color: hsl(var(--background));
@@ -128,6 +133,9 @@
         .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); }
 
         .logo { font-family: var(--font-label); font-size: 1.4rem; letter-spacing: 3px; color: #fff; text-decoration: none; }
+        
+        .nav-contact { display: block; }
+        @media (max-width: 600px) { .nav-contact { display: none; } }
 
         /* --- SECTIONS --- */
         .section-bg { position: absolute; inset: -20% 0; z-index: 0; } /* Extra height for parallax */
@@ -138,6 +146,10 @@
         .content-card {
             position: relative; z-index: 10; max-width: 1200px; width: 90%;
             display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .content-card { grid-template-columns: 1fr; gap: 40px; }
         }
 
         .text-content { max-width: 540px; }
@@ -159,21 +171,64 @@
         .experience-section:nth-child(even) .text-content { order: 2; }
         .experience-section:nth-child(even) .visual-content { order: 1; }
 
+        @media (max-width: 992px) {
+            .experience-section:nth-child(even) .content-card { grid-template-columns: 1fr; }
+            .experience-section .text-content { order: 2; }
+            .experience-section .visual-content { order: 1; }
+        }
+
         .visual-content {
             position: relative; height: 500px; border-radius: 32px; overflow: hidden;
             box-shadow: 0 40px 100px rgba(0,0,0,0.5);
         }
         .visual-content img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* --- FEATURE GRID --- */
-        .grid-layout {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: 100%;
+        /* --- STACKING CARDS (PINNED TIMELINE VERSION) --- */
+        #spaces {
+            overflow: visible; /* Override section-container overflow:hidden so GSAP pin works */
         }
-        .feature-card {
-            padding: 40px 32px; display: flex; flex-direction: column; justify-content: space-between;
-            min-height: 420px; transition: var(--transition);
+
+        .stack-wrap {
+            position: relative;
+            width: 100%;
+            height: clamp(400px, 65vh, 750px);
         }
-        .feature-card:hover { transform: translateY(-10px); }
+        .stack-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 32px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            overflow: hidden;
+            will-change: transform, filter, opacity;
+            z-index: 1;
+        }
+        
+        .stack-card:nth-child(1) { z-index: 10; }
+        .stack-card:nth-child(2) { z-index: 20; }
+        .stack-card:nth-child(3) { z-index: 30; }
+        .stack-card:nth-child(4) { z-index: 40; }
+        
+        .card-content {
+            padding: 80px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .card-visual {
+            height: 100%;
+            width: 100%;
+        }
+        .card-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .feature-icon {
             width: 56px; height: 56px; border-radius: 16px; background: rgba(0, 245, 255, 0.08);
             display: flex; align-items: center; justify-content: center; margin-bottom: 32px;
@@ -181,8 +236,40 @@
         }
         .feature-icon svg { width: 28px; height: 28px; }
         
-        .feature-card h3 { font-family: var(--font-heading); font-style: italic; font-size: 1.8rem; margin-bottom: 16px; }
-        .feature-card p { font-size: 0.95rem; color: rgba(255,255,255,0.6); line-height: 1.5; font-weight: 300; }
+        .stack-card h3 { font-family: var(--font-heading); font-style: italic; font-size: 3rem; margin-bottom: 24px; }
+        .stack-card p { font-size: 1.1rem; color: rgba(255,255,255,0.7); line-height: 1.6; font-weight: 300; }
+
+        @media (max-width: 992px) {
+            .stack-wrap {
+                height: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 40px;
+            }
+            .stack-card { 
+                position: relative; /* Back to flow */
+                grid-template-columns: 1fr; 
+                height: auto; 
+                min-height: 500px;
+                margin-bottom: 20px;
+            }
+            .card-visual { height: 350px; order: -1; }
+            .card-content { padding: 40px 30px; }
+            .stack-card h3 { font-size: 2.2rem; }
+            
+            .footer-content { padding: 60px 0; }
+            .big-cta { font-size: 2.5rem; }
+            .footer-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+        }
+
+        @media (max-width: 768px) {
+            .section-container { padding: 80px 0; }
+            .stack-card { top: 0; }
+            .stack-card h3 { font-size: 1.8rem; }
+            .stack-card p { font-size: 1rem; }
+            .nav-link { padding: 8px 12px; font-size: 0.75rem; }
+            .logo { font-size: 1.1rem; }
+        }
 
         /* --- BLURTEXT --- */
         .blur-word { display: inline-block; white-space: pre; opacity: 0; }
@@ -212,7 +299,7 @@
             <a href="#spaces" class="nav-link">Espaces</a>
             <a href="#testimonials" class="nav-link">Avis</a>
         </div>
-        <a href="#" class="nav-link liquid-glass" style="padding: 10px 24px; border-radius: 9999px;">Contact</a>
+        <a href="#" class="nav-link nav-contact liquid-glass" style="padding: 10px 24px; border-radius: 9999px;">Contact</a>
     </nav>
 
     <!-- SECTION: HERO -->
@@ -289,15 +376,15 @@
         <div class="section-bg" data-parallax="0.15"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop" alt="Training Space"></div>
 
         <div style="width: 90%; max-width: 1200px; z-index: 10;">
-            <div style="text-align: center; margin-bottom: 60px;">
+            <div style="text-align: center; margin-bottom: 40px;">
                 <span class="label">Nos Domaines</span>
                 <h2 data-blur-text>Espaces d'Exception</h2>
             </div>
             
-            <div class="grid-layout">
+            <div class="stack-wrap">
                 <!-- Studio Biking -->
-                <div class="feature-card liquid-glass-strong">
-                    <div>
+                <div class="stack-card liquid-glass-strong">
+                    <div class="card-content">
                         <div class="feature-icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/>
@@ -305,12 +392,15 @@
                             </svg>
                         </div>
                         <h3>Studio Biking</h3>
-                        <p>Plongez dans l'énergie du RPM avec des sessions immersives son et lumière de haute intensité.</p>
+                        <p>Plongez dans l'énergie du RPM avec des sessions immersives son et lumière de haute intensité. Une expérience cardio inégalée.</p>
+                    </div>
+                    <div class="card-visual">
+                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop" alt="Biking">
                     </div>
                 </div>
                 <!-- Cross-Training -->
-                <div class="feature-card liquid-glass-strong">
-                    <div>
+                <div class="stack-card liquid-glass-strong">
+                    <div class="card-content">
                         <div class="feature-icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 12h12M6 8h12M6 16h12M3 12h18M21 8v8M3 8v8"/>
@@ -318,12 +408,15 @@
                             </svg>
                         </div>
                         <h3>Cross-Training</h3>
-                        <p>Espaces dédiés au TRX et Functional Training pour une force authentique et durable.</p>
+                        <p>Espaces dédiés au TRX et Functional Training pour une force authentique et durable. Forgez votre corps avec précision.</p>
+                    </div>
+                    <div class="card-visual">
+                        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1200&auto=format&fit=crop" alt="Training">
                     </div>
                 </div>
                 <!-- Spa & Recovery -->
-                <div class="feature-card liquid-glass-strong">
-                    <div>
+                <div class="stack-card liquid-glass-strong">
+                    <div class="card-content">
                         <div class="feature-icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
@@ -331,12 +424,15 @@
                             </svg>
                         </div>
                         <h3>Spa & Récupération</h3>
-                        <p>Sauna, hammam, grotte de glace et cryothérapie pour régénérer votre métabolisme.</p>
+                        <p>Sauna, hammam, grotte de glace et cryothérapie pour régénérer votre métabolisme. Le luxe ultime de la récupération.</p>
+                    </div>
+                    <div class="card-visual">
+                        <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1200&auto=format&fit=crop" alt="Spa">
                     </div>
                 </div>
                 <!-- Coaching Privé -->
-                <div class="feature-card liquid-glass-strong">
-                    <div>
+                <div class="stack-card liquid-glass-strong">
+                    <div class="card-content">
                         <div class="feature-icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
@@ -344,7 +440,10 @@
                             </svg>
                         </div>
                         <h3>Coaching Privé</h3>
-                        <p>Un accompagnement sur-mesure d'élite pour atteindre vos objectifs personnels les plus ambitieux.</p>
+                        <p>Un accompagnement sur-mesure d'élite pour atteindre vos objectifs personnels les plus ambitieux. Votre succès est notre mission.</p>
+                    </div>
+                    <div class="card-visual">
+                        <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=1200&auto=format&fit=crop" alt="Coaching">
                     </div>
                 </div>
             </div>
@@ -383,11 +482,7 @@
             <h2 data-blur-text>Prêt à commencer ?</h2>
             <p style="font-size: 1.2rem; font-weight: 300; opacity: 0.7; margin-bottom: 40px;">Votre transformation commence par une première séance.</p>
             <a href="#" class="big-cta">Séance Offerte.</a>
-            <div style="margin-top: 40px;">
-                <a href="#" class="liquid-glass-strong" style="padding: 20px 60px; text-decoration: none; color: #fff; font-size: 1.2rem; font-weight: 600;">Rejoindre le Club</a>
-            </div>
-            
-            <div style="margin-top: 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; text-align: left; font-size: 0.8rem; color: rgba(255,255,255,0.4);">
+            <div class="footer-grid" style="margin-top: 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; text-align: left; font-size: 0.8rem; color: rgba(255,255,255,0.4);">
                 <div>
                     <strong style="color: #fff; display: block; margin-bottom: 10px;">Contact</strong>
                     31/33 rue Le Marois, 75016 Paris<br>
@@ -408,18 +503,24 @@
     </section>
 
     <script>
+        // --- GSAP REGISTRATION ---
+        gsap.registerPlugin(ScrollTrigger);
+
         // --- LENIS SMOOTH SCROLL ---
         const lenis = new Lenis({
-            duration: 1.2,
+            duration: 1.5,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             orientation: 'vertical',
             gestureOrientation: 'vertical',
             smoothWheel: true,
-            wheelMultiplier: 1,
+            wheelMultiplier: 1.1,
             smoothTouch: false,
             touchMultiplier: 2,
             infinite: false,
         });
+
+        // Sync ScrollTrigger with Lenis
+        lenis.on('scroll', ScrollTrigger.update);
 
         function raf(time) {
             lenis.raf(time);
@@ -427,68 +528,114 @@
         }
         requestAnimationFrame(raf);
 
-        // --- CUSTOM CURSOR ---
-        const cursor = document.querySelector('.cursor');
-        window.addEventListener('mousemove', (e) => {
-            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
-        });
-
-        // --- BLURTEXT INITIALIZATION ---
-        function initBlurText(el) {
-            const text = el.innerText;
-            el.innerHTML = '';
-            const words = text.split(' ');
-            words.forEach(word => {
-                const span = document.createElement('span');
-                span.className = 'blur-word';
-                span.innerText = word + ' ';
-                el.appendChild(span);
+        // --- GLOBAL ANIMATION ENGINE ---
+        window.addEventListener('load', () => {
+            // --- CUSTOM CURSOR ---
+            const cursor = document.querySelector('.cursor');
+            window.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
             });
-            const wordsElements = el.querySelectorAll('.blur-word');
-            gsap.fromTo(wordsElements, 
-                { opacity: 0, y: 30, filter: 'blur(10px)' },
-                { 
-                    opacity: 1, y: 0, filter: 'blur(0px)',
-                    duration: 1, stagger: 0.1, ease: 'power3.out',
-                    scrollTrigger: {
-                        trigger: el,
-                        start: 'top 85%',
-                        toggleActions: 'play none none none'
+
+            // --- BLURTEXT INITIALIZATION ---
+            function initBlurText(el) {
+                const text = el.innerText;
+                el.innerHTML = '';
+                const words = text.split(' ');
+                words.forEach(word => {
+                    const span = document.createElement('span');
+                    span.className = 'blur-word';
+                    span.innerText = word + ' ';
+                    el.appendChild(span);
+                });
+                const wordsElements = el.querySelectorAll('.blur-word');
+                gsap.fromTo(wordsElements, 
+                    { opacity: 0, y: 30, filter: 'blur(10px)' },
+                    { 
+                        opacity: 1, y: 0, filter: 'blur(0px)',
+                        duration: 1, stagger: 0.1, ease: 'power3.out',
+                        scrollTrigger: {
+                            trigger: el,
+                            start: 'top 85%',
+                            toggleActions: 'play none none none'
+                        }
                     }
-                }
-            );
-        }
+                );
+            }
 
-        document.querySelectorAll('[data-blur-text]').forEach(h2 => {
-            initBlurText(h2);
-        });
-
-        // --- PARALLAX EFFECTS ---
-        document.querySelectorAll('.section-bg').forEach(bg => {
-            const speed = bg.getAttribute('data-parallax') || 0.15;
-            gsap.to(bg.querySelector('img'), {
-                yPercent: 30,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: bg.parentElement,
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: true
-                }
+            document.querySelectorAll('[data-blur-text]').forEach(h2 => {
+                initBlurText(h2);
             });
-        });
 
-        // --- HERO ENTRANCE ---
-        const heroTl = gsap.timeline();
-        heroTl.from('#main-title', { 
-            duration: 1.5, 
-            opacity: 0, 
-            y: 50, 
-            filter: 'blur(20px)',
-            ease: 'power4.out',
-            delay: 0.2
-        });
+            // --- PARALLAX EFFECTS ---
+            document.querySelectorAll('.section-bg').forEach(bg => {
+                const img = bg.querySelector('img');
+                if (!img) return;
+                gsap.to(img, {
+                    yPercent: 30,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: bg.parentElement,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: true
+                    }
+                });
+            });
 
+            // --- HERO SEQUENCE ---
+            const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+            
+            heroTl.from('#main-title', { 
+                duration: 1.5, 
+                opacity: 0, 
+                y: 50, 
+                filter: 'blur(20px)'
+            });
+
+            // --- STACKING CARDS ENGINE (PINNED TIMELINE) ---
+            const initStackingCards = () => {
+                const stackCards = gsap.utils.toArray('.stack-card');
+                if (!stackCards.length) return;
+
+                const mm = gsap.matchMedia();
+
+                mm.add("(min-width: 992px)", () => {
+                    const stackTl = gsap.timeline({
+                        scrollTrigger: {
+                            trigger: '.stack-wrap',
+                            start: 'top 10%',
+                            end: `+=${stackCards.length * 100}%`,
+                            pin: true,
+                            scrub: 1,
+                            anticipatePin: 1
+                        }
+                    });
+
+                    // Initial state: first card is in frame, others are below
+                    gsap.set(stackCards[0], { opacity: 1, yPercent: 0, scale: 1 });
+                    gsap.set(stackCards.slice(1), { yPercent: 120, opacity: 0, scale: 0.95 });
+
+                    stackCards.forEach((card, i) => {
+                        if (i === 0) return;
+                        stackTl.to(card, {
+                            yPercent: 0, opacity: 1, scale: 1,
+                            duration: 1, ease: 'power2.inOut'
+                        })
+                        .to(stackCards.slice(0, i), {
+                            scale: (j) => 1 - ((i - j) * 0.05),
+                            filter: (j) => `blur(${(i - j) * 8}px)`,
+                            opacity: (j) => 1 - ((i - j) * 0.3),
+                            duration: 1, ease: 'power2.inOut'
+                        }, '<');
+                    });
+                });
+            };
+            
+            initStackingCards();
+
+            // Final refresh to anchor everything
+            ScrollTrigger.refresh();
+        });
     </script>
 </body>
 </html>

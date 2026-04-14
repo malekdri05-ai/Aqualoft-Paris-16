@@ -523,11 +523,11 @@ document.querySelectorAll('a, button').forEach(el => {
 Let typography do the work. Minimal effects, maximum typographic drama.
 
 **Components included:**
-- Line reveal on all headings (text slides up from hidden overflow)
+- Split Text Reveal (Effect 2, v2 Advanced Manual)
 - Minimal cursor (small circle, no inversion)
 - Staggered paragraph reveal (lines fade up sequentially)
-- Horizontal rule that draws itself in on scroll
-- No magnetic buttons — underline-only hover style
+- Horizontal rule that draws itself in on scroll (Effect 11)
+- No magnetic buttons — underline-only hover style (Effect 26)
 
 ```javascript
 // Line reveal setup
@@ -553,10 +553,12 @@ gsap.from('hr, .section-divider', { scaleX: 0, transformOrigin: 'left', duration
 Data-driven. Feels like a live system dashboard.
 
 **Components included:**
-- Typewriter effect on hero tagline (character by character)
-- ScrambleText on section headlines
-- Monospace counter stats with terminal-style blinking cursor
-- Scan-line texture overlay on dark sections
+- Typewriter effect on hero tagline (Effect 22)
+- ScrambleText on section headlines (Effect 15)
+- MorphSVG icon shifts (Effect 16)
+- Flip Layout filters (Effect 17)
+- Monospace counter stats (Effect 6)
+- Scan-line texture overlay (Effect 31, v1)
 - Grid dot pattern backgrounds
 - Glitch hover effect on images
 
@@ -588,9 +590,9 @@ el.addEventListener('mouseenter', () => {
 Warm, natural, breathing. Like a slow exhale.
 
 **Components included:**
-- Soft clip reveals (diagonal, not straight)
-- Parallax with warm depth (images move at 20% scroll speed)
-- Grain overlay (warm tone, 0.06 opacity)
+- Soft clip reveals (Effect 3, Diagonal)
+- Parallax with warm depth (Effect 5)
+- Grain overlay (Effect 31, v2 Animated Canvas)
 - Cursor that leaves a short trail
 - No scramble, no counter — pure visual motion
 - Cards that breathe (subtle scale on hover: 1.02)
@@ -656,9 +658,10 @@ cards.forEach(card => {
 The future of editorial design. Glassy, fluid, and typographic.
 
 **Components included:**
-- BlurText Headlines (staggered gaussian blur on word reveals)
-- Liquid Glass Utility (subtle frosted borders for nav/pills)
-- Liquid Glass Strong (high-gloss cards with deep blur)
+- BlurText Headlines (Effect 30)
+- Sticky Stacking Cards (Effect 10, Advanced GSAP)
+- Liquid Glass Utility (Effect 47)
+- Liquid Glass Strong (Effect 48)
 - Dual Gradient Fades (cinematic framing overlays)
 - Barlow/Instrument Pairing (the 'Advanced Agency' look)
 

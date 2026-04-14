@@ -8,36 +8,36 @@ Ready-to-use effect code for GSAP, Framer Motion, and CSS. Each effect includes 
 
 **GSAP Effects**
 1. Hero Timeline Sequence
-2. Split Text Reveal
-3. Clip Reveal (straight)
-4. Clip Reveal (diagonal)
-5. Stagger Fade Up
-6. Parallax Background
-7. Counter Stats
-8. Marquee / Infinite Scroll
-9. Horizontal Scroll Panel
-10. Pinned Scrub Scene
-11. Sticky Stacking Cards
-12. SVG Path Draw
-13. Curtain Reveal (overlapping panels)
-14. Layered Zoom Scroll
-15. Variable Font Wave
-16. ScrambleText Headline
-17. MorphSVG Shape Shift
-18. Flip Layout Transition
-19. Kinetic Typography (per-character scroll)
-20. Preloader + Hero Sequence
-21. 3D Card Tilt on Mouse Move
-22. Morphing Navbar
-23. Telemetry Typewriter
-24. Diagnostic Shuffler
-25. EKG Waveform SVG
-26. Scanning Laser Line
-27. Sliding Button Hover
-28. Text Velocity Skew
-29. Image Distortion Grid
-30. Spotlight Cursor
-31. BlurText Headline (gaussian blur stagger)
+2. Split Text Reveal (v1: Plugin / v2: Advanced Manual)
+3. Clip Reveal (Straight / Diagonal)
+4. Fade Up + Stagger
+5. Parallax Background
+6. Counter Stats
+7. Marquee / Infinite Scroll
+8. Horizontal Scroll Panel
+9. Pinned Scrub Scene
+10. Sticky Stacking Cards (Advanced GSAP version)
+11. SVG Path Draw
+12. Curtain Reveal (Overlapping panels)
+13. Layered Zoom Scroll (Telescope)
+14. Variable Font Wave
+15. ScrambleText Headline
+16. MorphSVG Shape Shift
+17. Flip Layout Transition
+18. Kinetic Typography (Per-character scroll)
+19. Preloader + Hero Sequence
+20. 3D Card Tilt on Mouse Move
+21. Morphing Navbar (v1: Glass Pill / v2: Fade Transition)
+22. Telemetry Typewriter
+23. Diagnostic Shuffler
+24. EKG Waveform SVG
+25. Scanning Laser Line
+26. Sliding Button Hover
+27. Text Velocity Skew
+28. Image Distortion Grid
+29. Spotlight Cursor
+30. BlurText Headline (Gaussian blur stagger)
+31. Grain Overlay (v1: SVG Filter / v2: Animated Canvas)
 
 **Framer Motion Effects**
 31. Spring Card Entrance
@@ -93,35 +93,49 @@ function initHero() {
 
 ---
 
-### Effect 2: Split Text Reveal
+### Effect 2: Split Text Reveal (v1: Plugin / v2: Advanced Manual)
 `<!-- EFFECT: Split Text -->`
+
+#### v1: Standard (Requires SplitText plugin)
 ```javascript
-// Requires SplitText plugin
 function splitReveal(selector) {
   const elements = document.querySelectorAll(selector);
   elements.forEach(el => {
     const split = new SplitText(el, { type: 'lines,words', linesClass: 'split-line' });
-    // Each line gets overflow:hidden wrapper
-    document.querySelectorAll('.split-line').forEach(line => {
-      line.style.overflow = 'hidden';
-    });
+    document.querySelectorAll('.split-line').forEach(line => line.style.overflow = 'hidden');
     gsap.from(split.words, {
-      y: '110%',
-      opacity: 0,
-      duration: 1,
-      stagger: 0.04,
-      ease: 'power4.out',
+      y: '110%', opacity: 0, duration: 1, stagger: 0.04, ease: 'power4.out',
       scrollTrigger: { trigger: el, start: 'top 85%' }
     });
   });
 }
-splitReveal('h1, h2');
+```
+
+#### v2: Advanced (Manual Splitting - No Plugin Required)
+```javascript
+function manualSplitWords(el) {
+  el.innerHTML = el.textContent.split(' ').map(w =>
+    `<span class="word" style="overflow:hidden;display:inline-block;"><span class="wi" style="display:inline-block;transform:translateY(110%);">${w}</span></span>`
+  ).join(' ');
+}
+document.querySelectorAll('.split-words-manual').forEach(manualSplitWords);
+
+ScrollTrigger.create({
+  trigger: '.split-words-manual',
+  start: 'top 80%',
+  onEnter: () => gsap.to('.split-words-manual .wi', {
+    y: '0%', duration: 1, stagger: 0.08, ease: 'power4.out'
+  })
+});
+```
 ```
 
 ---
 
-### Effect 3: Clip Reveal (straight)
+### Effect 3: Clip Reveal (Straight / Diagonal)
 `<!-- EFFECT: Clip Reveal -->`
+
+#### Straight Reveal
 ```javascript
 gsap.utils.toArray('.clip-reveal').forEach(el => {
   gsap.from(el, {
@@ -133,10 +147,7 @@ gsap.utils.toArray('.clip-reveal').forEach(el => {
 });
 ```
 
----
-
-### Effect 4: Clip Reveal (diagonal)
-`<!-- EFFECT: Diagonal Clip Reveal -->`
+#### Diagonal Reveal
 ```javascript
 gsap.utils.toArray('.diagonal-reveal').forEach(el => {
   gsap.from(el, {
@@ -145,13 +156,12 @@ gsap.utils.toArray('.diagonal-reveal').forEach(el => {
     ease: 'power4.out',
     scrollTrigger: { trigger: el, start: 'top 80%' }
   });
-  // Target state: polygon(0 0%, 100% 0%, 100% 100%, 0 100%)
 });
 ```
 
 ---
 
-### Effect 5: Stagger Fade Up
+### Effect 4: Fade Up + Stagger
 `<!-- EFFECT: Stagger Fade Up -->`
 ```javascript
 gsap.utils.toArray('.stagger-section').forEach(section => {
@@ -167,7 +177,7 @@ gsap.utils.toArray('.stagger-section').forEach(section => {
 
 ---
 
-### Effect 6: Parallax Background
+### Effect 5: Parallax Background
 `<!-- EFFECT: Parallax Background -->`
 ```javascript
 gsap.utils.toArray('.parallax-section').forEach(section => {
@@ -187,7 +197,7 @@ gsap.utils.toArray('.parallax-section').forEach(section => {
 
 ---
 
-### Effect 7: Counter Stats
+### Effect 6: Counter Stats
 `<!-- EFFECT: Counter Stats -->`
 ```javascript
 gsap.utils.toArray('.counter').forEach(counter => {
@@ -205,7 +215,7 @@ gsap.utils.toArray('.counter').forEach(counter => {
 
 ---
 
-### Effect 8: Marquee (Infinite horizontal scroll)
+### Effect 7: Marquee / Infinite Scroll
 `<!-- EFFECT: Marquee -->`
 ```javascript
 function initMarquee() {
@@ -230,7 +240,7 @@ function initMarquee() {
 
 ---
 
-### Effect 9: Horizontal Scroll Panel
+### Effect 8: Horizontal Scroll Panel
 `<!-- EFFECT: Horizontal Scroll -->`
 ```javascript
 const panels = gsap.utils.toArray('.h-panel');
@@ -254,7 +264,7 @@ gsap.to(panels, {
 
 ---
 
-### Effect 10: Pinned Scrub Scene
+### Effect 9: Pinned Scrub Scene
 `<!-- EFFECT: Pinned Scene -->`
 ```javascript
 const tl = gsap.timeline({
@@ -273,25 +283,48 @@ tl.from('.scrub-text-1', { opacity: 0, y: 30 })
 
 ---
 
-### Effect 11: Sticky Stacking Cards
+### Effect 11: Sticky Stacking Cards (Advanced GSAP version)
 `<!-- EFFECT: Sticky Stack -->`
 ```javascript
-const cards = gsap.utils.toArray('.stack-card');
-cards.forEach((card, i) => {
+// As each card stacks, the ones below scale down, blur, and fade.
+const stackCards = gsap.utils.toArray('.stack-card');
+
+stackCards.forEach((card, i) => {
   ScrollTrigger.create({
     trigger: card,
-    start: `top ${80 - i * 5}px`,
-    pin: true, pinSpacing: false,
-    onEnter: () => {
-      if (i > 0) gsap.to(cards[i-1], { scale: 0.95, filter: 'blur(2px)', duration: 0.4 });
+    start: 'top top+=80',    // when card pins
+    endTrigger: '.stack-wrap',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      // How many cards have stacked on top of this one
+      const cardsAbove = stackCards.slice(i + 1).filter(c => {
+        const rect = c.getBoundingClientRect();
+        return rect.top <= 100;
+      }).length;
+
+      const scale = 1 - cardsAbove * 0.04;
+      const blur  = cardsAbove * 4;
+      const fade  = 1 - cardsAbove * 0.18;
+
+      gsap.to(card, {
+        scale,
+        filter: `blur(${blur}px)`,
+        opacity: Math.max(fade, 0.3),
+        duration: 0.4,
+        ease: 'power2.out'
+      });
     }
   });
 });
 ```
+```css
+/* Each card must have: position: sticky; top: 80px; will-change: transform, filter; */
+.stack-card { position: sticky; top: 80px; height: 80vh; border-radius: 2rem; background: var(--bg-2); margin-bottom: 20px; }
+```
 
 ---
 
-### Effect 12: SVG Path Draw
+### Effect 11: SVG Path Draw
 `<!-- EFFECT: SVG Draw -->`
 ```javascript
 gsap.utils.toArray('.draw-path').forEach(path => {
@@ -307,7 +340,7 @@ gsap.utils.toArray('.draw-path').forEach(path => {
 
 ---
 
-### Effect 13: Curtain Reveal (overlapping panels)
+### Effect 12: Curtain Reveal (Overlapping panels)
 `<!-- EFFECT: Panel Curtain -->`
 ```javascript
 const panels = gsap.utils.toArray('.curtain-panel');
@@ -322,7 +355,7 @@ gsap.to(panels, {
 
 ---
 
-### Effect 14: Layered Zoom Scroll (Telescope)
+### Effect 13: Layered Zoom Scroll (Telescope)
 `<!-- EFFECT: Zoom Scroll -->`
 ```javascript
 gsap.timeline({
@@ -340,7 +373,7 @@ gsap.timeline({
 
 ---
 
-### Effect 15: Variable Font Wave
+### Effect 14: Variable Font Wave
 `<!-- EFFECT: Variable Font Wave -->`
 ```javascript
 // Requires a variable font with 'wght' axis
@@ -358,7 +391,7 @@ split.chars.forEach((char, i) => {
 
 ---
 
-### Effect 16: ScrambleText Headline
+### Effect 15: ScrambleText Headline
 `<!-- EFFECT: Scramble Text -->`
 ```javascript
 // Requires ScrambleTextPlugin
@@ -371,7 +404,7 @@ gsap.to('.scramble-text', {
 
 ---
 
-### Effect 17: MorphSVG Shape Shift
+### Effect 16: MorphSVG Shape Shift
 `<!-- EFFECT: MorphSVG -->`
 ```javascript
 // Requires MorphSVGPlugin
@@ -385,7 +418,7 @@ gsap.to('#shape-a', {
 
 ---
 
-### Effect 18: Flip Layout Transition
+### Effect 17: Flip Layout Transition
 `<!-- EFFECT: Flip Layout -->`
 ```javascript
 // Requires Flip plugin
@@ -401,7 +434,7 @@ toggleBtn.addEventListener('click', () => {
 
 ---
 
-### Effect 19: Kinetic Typography (per-character)
+### Effect 18: Kinetic Typography (Per-character scroll)
 `<!-- EFFECT: Kinetic Type -->`
 ```javascript
 const chars = new SplitText('.kinetic-text', { type: 'chars' }).chars;
@@ -608,8 +641,10 @@ function Section({ children }) {
 
 ---
 
-### Effect 30: Grain Texture Overlay (full CSS)
-`<!-- EFFECT: CSS Grain -->`
+### Effect 31: Grain Overlay (v1: SVG Filter / v2: Animated Canvas)
+`<!-- EFFECT: Grain Overlay -->`
+
+#### v1: Standard (CSS SVG Filter)
 ```css
 body::after {
   content: '';
@@ -619,14 +654,38 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
-/* For warm themes: opacity 0.06; for dark: 0.03–0.04 */
+```
+
+#### v2: Advanced (Animated Canvas Noise)
+```javascript
+function initGrain() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random() * 255;
+    img.data[i] = img.data[i+1] = img.data[i+2] = v;
+    img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const grain = document.getElementById('grain');
+  grain.style.backgroundImage = `url(${canvas.toDataURL()})`;
+  gsap.to(grain, {
+    backgroundPosition: () => `${Math.random()*100}% ${Math.random()*100}%`,
+    duration: 0.08, repeat: -1, ease: 'none'
+  });
+}
+```
+```html
+<div id="grain" style="position:fixed; inset:0; pointer-events:none; z-index:9998; opacity:0.04;"></div>
 ```
 
 ---
 
 ## NEW GSAP EFFECTS (20–30)
 
-### Effect 20: Preloader + Hero Sequence
+### Effect 19: Preloader + Hero Sequence
 `<!-- EFFECT: Preloader -->`
 ```javascript
 // Counting preloader that reveals itself, then fires hero entrance
@@ -663,7 +722,7 @@ window.addEventListener('load', initPreloader);
 
 ---
 
-### Effect 21: 3D Card Tilt on Mouse Move
+### Effect 20: 3D Card Tilt on Mouse Move
 `<!-- EFFECT: 3D Card Tilt -->`
 ```javascript
 document.querySelectorAll('.tilt-card').forEach(card => {
@@ -694,8 +753,10 @@ document.querySelectorAll('.tilt-card').forEach(card => {
 
 ---
 
-### Effect 22: Morphing Navbar
+### Effect 21: Morphing Navbar (v1: Glass Pill / v2: Fade Transition)
 `<!-- EFFECT: Morphing Navbar -->`
+
+#### v1: Standard (Glass Pill Morph)
 ```javascript
 const nav = document.getElementById('main-nav');
 ScrollTrigger.create({
@@ -709,9 +770,35 @@ ScrollTrigger.create({
 #main-nav.scrolled { top: 12px; left: 20px; right: 20px; padding: 14px 28px; border-radius: 50px; background: rgba(10,10,10,0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
 ```
 
+#### v2: Advanced (Transparent Fade Transition)
+```javascript
+ScrollTrigger.create({
+  trigger: '.hero',
+  start: 'bottom 80%',
+  onEnter: () => {
+    gsap.to('#navbar', {
+      background: 'rgba(10,10,10,0.55)',
+      backdropFilter: 'blur(20px)',
+      borderColor: 'rgba(255,255,255,0.08)',
+      boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+      duration: 0.5, ease: 'power2.out'
+    });
+  },
+  onLeaveBack: () => {
+    gsap.to('#navbar', {
+      background: 'transparent',
+      backdropFilter: 'blur(0px)',
+      borderColor: 'transparent',
+      boxShadow: 'none',
+      duration: 0.4, ease: 'power2.out'
+    });
+  }
+});
+```
+
 ---
 
-### Effect 23: Telemetry Typewriter
+### Effect 22: Telemetry Typewriter
 `<!-- EFFECT: Typewriter -->`
 ```javascript
 function typewriter(selector, speed = 40) {
@@ -741,7 +828,7 @@ typewriter('.typewriter');
 
 ---
 
-### Effect 24: Diagnostic Shuffler
+### Effect 23: Diagnostic Shuffler
 `<!-- EFFECT: Shuffler -->`
 ```javascript
 function initShuffler(container) {
@@ -765,7 +852,7 @@ document.querySelectorAll('.shuffler').forEach(initShuffler);
 
 ---
 
-### Effect 25: EKG Waveform SVG
+### Effect 24: EKG Waveform SVG
 `<!-- EFFECT: EKG Waveform -->`
 ```javascript
 // Requires an SVG path with class .ekg-path
@@ -791,7 +878,7 @@ document.querySelectorAll('.ekg-path').forEach(path => {
 
 ---
 
-### Effect 26: Scanning Laser Line
+### Effect 25: Scanning Laser Line
 `<!-- EFFECT: Laser Scan -->`
 ```javascript
 function initLaser(container) {
@@ -811,7 +898,7 @@ document.querySelectorAll('.laser-card').forEach(initLaser);
 
 ---
 
-### Effect 27: Sliding Button Hover (GSAP)
+### Effect 26: Sliding Button Hover (GSAP)
 `<!-- EFFECT: Magnetic Button -->`
 ```javascript
 document.querySelectorAll('.btn-magnetic').forEach(btn => {
@@ -829,7 +916,7 @@ document.querySelectorAll('.btn-magnetic').forEach(btn => {
 
 ---
 
-### Effect 28: Text Velocity Skew
+### Effect 27: Text Velocity Skew
 `<!-- EFFECT: Velocity Skew -->`
 ```javascript
 // Headlines skew in the direction of scroll speed — the Stripe/Linear feel
@@ -844,7 +931,7 @@ gsap.ticker.add(() => {
 
 ---
 
-### Effect 29: Image Distortion Grid
+### Effect 28: Image Distortion Grid
 `<!-- EFFECT: Image Distortion -->`
 ```javascript
 // On hover, image warps using clip-path segments
@@ -877,7 +964,7 @@ document.querySelectorAll('.distort-img').forEach(initDistortion);
 
 ---
 
-### Effect 30: Spotlight Cursor
+### Effect 29: Spotlight Cursor
 `<!-- EFFECT: Spotlight -->`
 ```javascript
 // Dark section glows where the cursor is — the Apple hero effect
@@ -897,7 +984,7 @@ document.addEventListener('mousemove', e => {
 
 ---
 
-### Effect 31: BlurText Headline (gaussian blur stagger)
+### Effect 30: BlurText Headline (gaussian blur stagger)
 `<!-- EFFECT: BlurText -->`
 ```javascript
 function initBlurText(id) {
